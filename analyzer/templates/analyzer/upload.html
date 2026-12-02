@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .upload-card {
+            max-width: 700px;
+            margin: 70px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .btn-upload {
+            background: #253b80;
+            color: white;
+            padding: 12px;
+            border: none;
+        }
+
+        .btn-upload:hover {
+            background: #17285d;
+            color: white;
+        }
+
+        .skill-badge {
+            background: #253b80;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .resume-text {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            color: #253b80;
+            font-weight: bold;
+        }
+
+        .match-card {
+            background: #f3f5fa;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .match-percentage {
+            font-size: 40px;
+            font-weight: bold;
+            color: #253b80;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="upload-card">
+
+        <h2 class="text-center mb-2">
+            AI Resume Analyzer
+        </h2>
+
+        <p class="text-center text-muted mb-4">
+            Upload your resume and compare your skills with your target job description.
+        </p>
+
+        <!-- Resume Upload Form -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <!-- Job Description -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Job Description
+                </label>
+
+                <textarea
+                    name="job_description"
+                    class="form-control"
+                    rows="5"
+                    placeholder="Paste the job description here..."
+                    required>{{ job_description|default:"" }}</textarea>
+
+            </div>
+
+            <!-- Resume Fields -->
+
+            {% for field in form %}
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <small class="text-danger d-block">
+                            {{ error }}
+                        </small>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="btn btn-upload w-100">
+                Upload & Analyze Resume
+            </button>
+
+        </form>
+
+
+        <!-- Analysis Results -->
+
+        {% if extracted_text %}
+
+            <hr class="my-4">
+
+            <div class="alert alert-success">
+                Resume uploaded and processed successfully!
+            </div>
+
+
+            <!-- Detected Skills -->
+
+            <h4 class="section-title mb-3">
+                Detected Skills
+            </h4>
+
+            {% if skills %}
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+
+                    {% for skill in skills %}
+
+                        <span class="skill-badge">
+                            {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="text-muted">
+                    No matching skills found in this resume.
+                </p>
+
+            {% endif %}
+
+
+            <!-- Job Matching Results -->
+
+            {% if match_percentage != None %}
+
+                <hr class="my-4">
+
+                <h4 class="section-title mb-3">
+                    Job Description Analysis
+                </h4>
+
+                <div class="match-card text-center mb-4">
+
+                    <div class="match-percentage">
+                        {{ match_percentage }}%
+                    </div>
+
+                    <p class="text-muted mb-0">
+                        Resume and Job Match
+                    </p>
+
+                </div>
+
+
+                <!-- Matching Skills -->
+
+                <h5 class="text-success mb-3">
+                    Matching Skills
+                </h5>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+
+                    {% for skill in matched_skills %}
+
+                        <span class="badge bg-success p-2">
+                            {{ skill }}
+                        </span>
+
+                    {% empty %}
+
+                        <p class="text-muted">
+                            No matching skills found.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Missing Skills -->
+
+                <h5 class="text-danger mb-3">
+                    Missing Skills
+                </h5>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+
+                    {% for skill in missing_skills %}
+
+                        <span class="badge bg-danger p-2">
+                            {{ skill }}
+                        </span>
+
+                    {% empty %}
+
+                        <p class="text-muted">
+                            No missing skills found.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Extracted Resume Text -->
+
+            <hr class="my-4">
+
+            <h4 class="section-title mb-3">
+                Extracted Resume Text
+            </h4>
+
+            <div class="resume-text">
+
+                <pre style="white-space: pre-wrap; margin: 0;">{{ extracted_text }}</pre>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
